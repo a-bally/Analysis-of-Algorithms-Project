@@ -31,14 +31,6 @@
 
     <main>
         <div class="panel">
-            <h2>Eclipse Console Output</h2>
-            <p>Shows interactive menu selection, stop count initialization, and millisecond benchmark output:</p>
-            <img class="screenshot" src="assets/console-demo.png" alt="Eclipse console output showing algorithm execution and timing">
-        </div>
-
-        <div class="blue-divider" aria-hidden="true"></div>
-
-        <div class="panel">
             <h2>Algorithm Run Videos</h2>
             <p>Sample Eclipse console recordings showing menu selection, dataset initialization, and runtime output across algorithms and stop tiers:</p>
 
@@ -155,123 +147,6 @@
             </video>
         </div>
         
-        <div class="panel">
-            <h2>Interactive Console Simulator</h2>
-            <p>Select an algorithm and stop tier to simulate the Eclipse console output and stop-by-stop coordinate trace:</p>
-        
-            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; align-items: center;">
-                <label>
-                    <strong>Algorithm:</strong>
-                    <select id="sim-algo">
-                        <option value="Brute Force">1. Brute Force</option>
-                        <option value="Dynamic Programming">2. Dynamic Programming</option>
-                        <option value="Greedy" selected>3. Greedy (Nearest Neighbor)</option>
-                        <option value="2-Opt">4. 2-Opt</option>
-                    </select>
-                </label>
-        
-                <label>
-                    <strong>Tier:</strong>
-                    <select id="sim-tier">
-                        <option value="10" selected>Small Tier (10 stops)</option>
-                        <option value="200">Medium Tier (200 stops)</option>
-                        <option value="1000">Large Tier (1,000 stops)</option>
-                        <option value="10000">X-Large Tier (10,000 stops)</option>
-                    </select>
-                </label>
-        
-                <button type="button" onclick="runConsoleSim()" style="background-color: #163d5d; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">
-                    Run Simulation
-                </button>
-            </div>
-        
-            <pre id="sim-console" style="background-color: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 6px; font-family: Consolas, monospace; font-size: 0.9rem; overflow-x: auto; line-height: 1.5;">Click "Run Simulation" to execute...</pre>
-        </div>
-        
-        <script>
-        const sampleStops = [
-            { id: 0, lat: 40.6084, lon: -74.2776 },
-            { id: 1, lat: 40.6211, lon: -74.2654 },
-            { id: 2, lat: 40.5942, lon: -74.2910 },
-            { id: 3, lat: 40.6350, lon: -74.2502 },
-            { id: 4, lat: 40.5819, lon: -74.3025 },
-            { id: 5, lat: 40.6428, lon: -74.2411 },
-            { id: 6, lat: 40.5730, lon: -74.3118 },
-            { id: 7, lat: 40.6512, lon: -74.2309 },
-            { id: 8, lat: 40.5664, lon: -74.3240 },
-            { id: 9, lat: 40.6601, lon: -74.2195 }
-        ];
-        
-        function calcDist(a, b) {
-            const dx = (a.lat - b.lat) * 69.0;
-            const dy = (a.lon - b.lon) * 52.3;
-            return Math.sqrt(dx * dx + dy * dy);
-        }
-        
-        function runConsoleSim() {
-            const algo = document.getElementById("sim-algo").value;
-            const tier = parseInt(document.getElementById("sim-tier").value, 10);
-            const out = document.getElementById("sim-console");
-        
-            if ((algo === "Brute Force" || algo === "Dynamic Programming") && tier > 200) {
-                out.textContent =
-        `=== Amazon Delivery Route Optimization Tool ===
-        Selected Algorithm: ${algo}
-        Selected Input Tier: ${tier.toLocaleString()} stops
-        
-        [Notice] ${algo} is omitted for ${tier.toLocaleString()} stops due to factorial/exponential time complexity.`;
-                return;
-            }
-        
-            // Build a quick sample route on the 10 coordinate points
-            const visited = new Set([0]);
-            const route = [sampleStops[0]];
-            while (route.length < sampleStops.length) {
-                const curr = route[route.length - 1];
-                let best = null;
-                let bestD = Infinity;
-                for (const s of sampleStops) {
-                    if (!visited.has(s.id)) {
-                        const d = calcDist(curr, s);
-                        if (d < bestD) { bestD = d; best = s; }
-                    }
-                }
-                visited.add(best.id);
-                route.push(best);
-            }
-        
-            let totalDist = 0;
-            let lines = [
-                "=== Amazon Delivery Route Optimization Tool ===",
-                `Selected Algorithm: ${algo}`,
-                `Loading first ${tier.toLocaleString()} stops from amazon_delivery.csv...`,
-                "Building 2D pairwise distance matrix... Done.",
-                "",
-                "--- Stop-to-Stop Coordinate Trace ---"
-            ];
-        
-            for (let i = 0; i < route.length - 1; i++) {
-                const from = route[i];
-                const to = route[i + 1];
-                const leg = calcDist(from, to);
-                totalDist += leg;
-                lines.push(
-                    `Leg ${i + 1}: Stop ${from.id} (${from.lat.toFixed(4)}, ${from.lon.toFixed(4)}) -> ` +
-                    `Stop ${to.id} (${to.lat.toFixed(4)}, ${to.lon.toFixed(4)}) | Dist: ${leg.toFixed(2)} mi`
-                );
-            }
-        
-            if (tier > 10) {
-                lines.push(`... (${(tier - 10).toLocaleString()} additional stops simulated in full dataset) ...`);
-            }
-        
-            lines.push("");
-            lines.push(`Sample Trace Distance: ${totalDist.toFixed(2)} mi`);
-            lines.push(`Status: Completed ${tier.toLocaleString()}-stop benchmark.`);
-        
-            out.textContent = lines.join("\n");
-        }
-        </script>
     </main>
 
     <footer>
